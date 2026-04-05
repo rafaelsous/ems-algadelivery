@@ -1,3 +1,6 @@
+server:
+  port: ${SERVER_PORT:8080}
+
 spring:
   application:
     name: delivery-tracking
@@ -6,12 +9,13 @@ spring:
       ddl-auto: update
     show-sql: false
   datasource:
-    url: jdbc:postgresql://localhost:5432/deliverydb
-    username: postgres
-    password: postgres
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/deliverydb}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
   kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
     producer:
-      bootstrap-servers: localhost:9092
+      bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
       properties:
@@ -23,7 +27,7 @@ spring:
 eureka:
   client:
     server-url:
-      default-zone: http://localhost:8761/eureka/
+      default-zone: ${EUREKA_SERVER_URL:http://localhost:8761/eureka/}
   instance:
     instance-id: ${random.value}
     prefer-ip-address: true
@@ -55,5 +59,3 @@ resilience4j:
       CircuitBreaker_CourierAPIClient_payoutCalculation:
         baseConfig: default
         waitDurationInOpenState: 5000
-
-
