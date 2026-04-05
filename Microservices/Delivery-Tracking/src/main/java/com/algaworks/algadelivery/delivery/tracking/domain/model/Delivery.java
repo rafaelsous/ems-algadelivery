@@ -29,6 +29,7 @@ public class Delivery extends AbstractAggregateRoot<Delivery> {
 
     private UUID courierId;
 
+    @Enumerated(EnumType.STRING)
     private DeliveryStatus status;
 
     private OffsetDateTime placedAt;
@@ -70,7 +71,7 @@ public class Delivery extends AbstractAggregateRoot<Delivery> {
     public static Delivery draft() {
         Delivery delivery = new Delivery();
         delivery.setId(UUID.randomUUID());
-        delivery.setStatus( DeliveryStatus.DRAFT);
+        delivery.setStatus(DeliveryStatus.DRAFT);
         delivery.setTotalItems(0);
         delivery.setTotalCost(BigDecimal.ZERO);
         delivery.setCourierPayout(BigDecimal.ZERO);
@@ -169,8 +170,7 @@ public class Delivery extends AbstractAggregateRoot<Delivery> {
         if (newStatus != null && this.getStatus().canNotChangeTo(newStatus)) {
             throw new DomainException(
                     "Invalid status transition from " + this.getStatus() +
-                            " to " + newStatus
-            );
+                            " to " + newStatus);
         }
         this.setStatus(newStatus);
     }
