@@ -19,6 +19,9 @@ RUN chmod +x docker-entrypoint.sh
 
 USER spring
 
+HEALTHCHECK --interval=15s --timeout=5s --start-period=15s --retries=3 \
+  CMD curl -f http://localhost:${SERVER_PORT}/actuator/health | grep -i 'UP' || exit 1
+
 EXPOSE 8080
 
 CMD ["./docker-entrypoint.sh"]
