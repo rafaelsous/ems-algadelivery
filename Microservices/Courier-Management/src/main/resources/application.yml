@@ -1,4 +1,4 @@
-server.port: 8081
+server.port: ${PORT:8081}
 
 spring:
   application:
@@ -7,13 +7,24 @@ spring:
     hibernate:
       ddl-auto: update
     show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
   datasource:
-    url: jdbc:postgresql://localhost:5432/courierdb
-    username: postgres
-    password: postgres
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/deliverydb}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+
+#  flyway:
+#    enabled: true
+#    locations: classpath:db/migration
+#    baseline-on-migrate: true
+#    baseline-version: 0
+
   kafka:
     consumer:
-      bootstrap-servers: localhost:9092
+      bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
       group-id: courier-management
@@ -28,7 +39,7 @@ spring:
 eureka:
   client:
     server-url:
-      default-zone: http://localhost:8761/eureka/
+      default-zone: ${EUREKA_SERVER_URL:http://localhost:8761/eureka/}
   instance:
     instance-id: ${random.value}
     prefer-ip-address: true
