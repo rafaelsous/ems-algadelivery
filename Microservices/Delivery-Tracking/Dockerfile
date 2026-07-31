@@ -15,8 +15,6 @@ COPY ../build/libs/$JAR_NAME .
 
 COPY --chmod=+x ../docker/docker-entrypoint.sh .
 
-RUN chmod +x docker-entrypoint.sh
-
 USER spring
 
 HEALTHCHECK --interval=15s --timeout=5s --start-period=15s --retries=3 \

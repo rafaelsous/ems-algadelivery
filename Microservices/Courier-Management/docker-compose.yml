@@ -3,6 +3,8 @@ services:
     extends:
       file: ../../docker-compose.yml
       service: postgres
+    environment:
+      POSTGRES_DB: courierdb
     ports:
       - "5432:5432"
     networks:
@@ -27,7 +29,7 @@ services:
       - postgres
       - kafka
     environment:
-      DB_URL: jdbc:postgresql://postgres:5432/deliverydb
+      DB_URL: jdbc:postgresql://postgres:5432/courierdb
       DB_USERNAME: postgres
       DB_PASSWORD: postgres
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
