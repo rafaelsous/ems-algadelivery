@@ -3,6 +3,7 @@ image: gradle:8.8-jdk21-alpine
 stages:
   - test
   - build
+  - image_build_and_push
 
 test-project:
   stage: test
@@ -34,3 +35,33 @@ build-project:
     paths:
       - build/libs/*.jar
     expire_in: 30 minutes
+
+docker_build_and_Push:
+  stage: image_build_and_push
+  image: docker:24-cli
+  rules:
+    - if: $CI_COMMIT_BRANCH =~ /^(main|develop)$/ && $CI_PIPELINE_SOURCE == "push"
+      when: always
+  services:
+    - name: docker:24-dind
+  # tags:
+  #   - gitlab-org-docker
+  variables:
+    DOCKER_HOST: tcp://docker:2376
+    DOCKER_TLS_VERIFY: 1
+    DOCKER_TLS_CERTDIR: "/certs"
+    DOCKER_CERT_PATH: "/certs/client"
+    DOCKER_DRIVER: overlay2
+    DOCKER_ORGANIZATION: rafaelsousa86
+    DOCKER_REPOSITORY_NAME: delivery-tracking
+  before_script:
+    - echo "Logging in to Docker registry..."
+    - echo "$DOCKER_SECRET" | docker login -u "$DOCKER_USERNAME" --password-stdin
+    - docker info
+    - docker --version
+  script:
+    - echo "Building Docker image..."
+    - docker build -t $DOCKER_ORGANIZATION/$DOCKER_REPOSITORY_NAME:latest .
+    - echo "Pushing Docker image to registry..."
+    - docker push $DOCKER_ORGANIZATION/$DOCKER_REPOSITORY_NAME:latest
+    - echo "Docker image pushed successfully."
